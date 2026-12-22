@@ -40,7 +40,21 @@
         .alert {
             animation: blink-red 2.5s infinite;
         }
-    </style>
+    
+.kp-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px;scrollbar-width:thin}
+.kp-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:#e8edf5;border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid #cbd5e1}
+.kp-slide img{width:100%;height:320px;object-fit:contain;display:block}
+@media(min-width:768px){.kp-slide{flex-basis:calc((100% - 32px)/3)}}
+.kp-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}
+.kp-controls button{background:#173675;color:white;border-radius:8px;padding:8px 16px;font-weight:bold}
+#kp-dots button{padding:0;width:12px;height:12px;border-radius:50%;background:#a5b4c8}
+#kp-dots button[aria-current=true]{background:#173675}
+#kp-dialog{background:#111827;color:white;border:0;border-radius:10px;padding:44px 12px 12px;max-width:96vw;max-height:96vh;margin:auto}
+#kp-dialog::backdrop{background:rgba(0,0,0,.85)}
+#kp-large{display:block;max-width:90vw;max-height:82vh;object-fit:contain;margin:auto}
+#kp-close{position:absolute;top:4px;right:12px;font-size:30px;line-height:1;min-width:36px;min-height:36px}
+
+</style>
 </head>
 
 <body class="bg-gray-50">
@@ -48,7 +62,7 @@
     <div class="sticky top-0 z-50 w-full shadow-md">
         <div class="bg-blue-900 text-white text-sm py-2 px-4 flex justify-between items-center">
             <span>📍 Cobertura en todo el estado de Morelos</span>
-            <a href="tel:777 883 00 58" class="font-bold">📞 Urgencias: (777) 883 0058</a>
+            <a href="tel:+527773048619" class="font-bold">📞 Urgencias: (777) 304 8619</a>
         </div>
 
         <nav class="bg-white sticky top-0 z-50">
@@ -77,7 +91,7 @@
             <p class="text-xl mb-8 max-w-lg text-gray-200">Expertos en control de alacranes, chinches y roedores con
                 productos 100% seguros para mascotas.</p>
             <div class="flex space-x-4">
-                <a href="https://wa.me/527778830058"
+                <a href="https://wa.me/527773048619"
                     class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-8 rounded-lg shadow-lg transition">Agenda
                     tu
                     Visita</a>
@@ -88,7 +102,22 @@
         </div>
     </header>
 
-    <section id="servicios" class="py-20 bg-white">
+    <section id="promociones" class="py-12 bg-gray-50" aria-labelledby="kp-title">
+<div class="container mx-auto px-6">
+<h2 id="kp-title" class="text-3xl font-bold text-center text-blue-900 mb-3">Conoce nuestros servicios y promociones</h2>
+<p class="text-center text-gray-600 mb-6">Selecciona una imagen para verla completa.</p>
+<div class="kp-controls"><button id="kp-prev" type="button" aria-label="Anterior">‹</button><button id="kp-play" type="button" aria-pressed="false">Pausar</button><button id="kp-next" type="button" aria-label="Siguiente">›</button></div>
+<div id="kp-track" tabindex="0" aria-label="Galería de anuncios" class="kp-track"><button type="button" class="kp-slide" aria-label="Ampliar: Control de plagas para hogares y negocios"><img src="img/promociones/banner.webp" alt="Control de plagas para hogares y negocios" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-slide" aria-label="Ampliar: Publicidad de fumigación"><img src="img/promociones/fumigador.webp" alt="Publicidad de fumigación" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-slide" aria-label="Ampliar: Información sobre cucarachas"><img src="img/promociones/cucarachas.webp" alt="Información sobre cucarachas" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-slide" aria-label="Ampliar: Emblema Kill Plag"><img src="img/promociones/emblema.webp" alt="Emblema Kill Plag" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-slide" aria-label="Ampliar: Publicidad de temporada"><img src="img/promociones/temporada.webp" alt="Publicidad de temporada" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-slide" aria-label="Ampliar: Información sobre hormigas"><img src="img/promociones/hormigas.webp" alt="Información sobre hormigas" loading="lazy" decoding="async"></button></div>
+<div id="kp-dots" class="kp-controls" aria-label="Seleccionar anuncio"></div>
+</div></section>
+<dialog id="kp-dialog" aria-label="Anuncio ampliado"><button id="kp-close" type="button" aria-label="Cerrar imagen">×</button><img id="kp-large" alt=""></dialog>
+
+<section id="servicios" class="py-20 bg-white">
         <div class="container mx-auto px-6">
             <h2 class="text-3xl font-bold text-center text-blue-900 mb-4 italic">Control Integral de Plagas</h2>
             <p class="text-center text-gray-600 mb-12">Soluciones profesionales para cada tipo de invasor.</p>
@@ -133,7 +162,7 @@
                     proteger su patrimonio. Desde jardines hasta interiores, nuestro compromiso es su tranquilidad.
                 </p>
                 <div class="bg-blue-800 p-4 rounded-lg inline-block">
-                    <p class="font-bold">📱 Atención Directa: (777) 883 00 58</p>
+                    <p class="font-bold">📱 Atención Directa: (777) 304 8619</p>
 
                 </div>
             </div>
@@ -254,6 +283,19 @@
         </div>
     </footer>
 
+<script>
+(()=>{const track=document.querySelector('#kp-track'), slides=[...track.children], dots=document.querySelector('#kp-dots'), play=document.querySelector('#kp-play'), dialog=document.querySelector('#kp-dialog'), large=document.querySelector('#kp-large');
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, hovering=false, index=0;
+const maxIndex=()=>Math.max(0,slides.length-Math.round(track.clientWidth/(slides[0].offsetWidth+16)));
+const go=i=>{index=Math.max(0,Math.min(i,maxIndex()));track.scrollTo({left:slides[index].offsetLeft-slides[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
+const sync=()=>{index=Math.min(maxIndex(),Math.round(track.scrollLeft/(slides[0].offsetWidth+16)));[...dots.children].forEach((b,i)=>{b.hidden=i>maxIndex();b.setAttribute('aria-current',String(i===index));});};
+slides.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ir al anuncio '+(i+1));b.onclick=()=>go(i);dots.append(b);s.onclick=()=>{const im=s.querySelector('img');large.src=im.src;large.alt=im.alt;dialog.showModal();};});
+const update=()=>{play.textContent=paused?'Reproducir':'Pausar';play.setAttribute('aria-pressed',String(paused));};update();sync();
+play.onclick=()=>{paused=!paused;update();};document.querySelector('#kp-prev').onclick=()=>go(index===0?maxIndex():index-1);document.querySelector('#kp-next').onclick=()=>go(index>=maxIndex()?0:index+1);
+track.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);track.addEventListener('mouseenter',()=>hovering=true);track.addEventListener('mouseleave',()=>hovering=false);
+document.querySelector('#kp-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+setInterval(()=>{if(!paused&&!hovering&&!dialog.open&&!document.hidden&&!document.querySelector('#promociones').contains(document.activeElement))go(index>=maxIndex()?0:index+1);},5500);
+})();</script>
 </body>
 
 </html>
