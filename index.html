@@ -41,9 +41,9 @@
             animation: blink-red 2.5s infinite;
         }
     
-.kp-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px;scrollbar-width:thin}
+.kp-banner{display:block;width:100%;max-width:1100px;margin:0 auto 20px;border-radius:12px;overflow:hidden;cursor:zoom-in}.kp-banner img{display:block;width:100%;height:auto}.kp-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px;scrollbar-width:none}
 .kp-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:#e8edf5;border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid #cbd5e1}
-.kp-slide img{width:100%;height:320px;object-fit:contain;display:block}
+.kp-track::-webkit-scrollbar{display:none}.kp-slide img{width:100%;aspect-ratio:1/1;height:auto;object-fit:contain;display:block}
 @media(min-width:768px){.kp-slide{flex-basis:calc((100% - 32px)/3)}}
 .kp-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}
 .kp-controls button{background:#173675;color:white;border-radius:8px;padding:8px 16px;font-weight:bold}
@@ -106,8 +106,8 @@
 <div class="container mx-auto px-6">
 <h2 id="kp-title" class="text-3xl font-bold text-center text-blue-900 mb-3">Conoce nuestros servicios y promociones</h2>
 <p class="text-center text-gray-600 mb-6">Selecciona una imagen para verla completa.</p>
-<div class="kp-controls"><button id="kp-prev" type="button" aria-label="Anterior">‹</button><button id="kp-play" type="button" aria-pressed="false">Pausar</button><button id="kp-next" type="button" aria-label="Siguiente">›</button></div>
-<div id="kp-track" tabindex="0" aria-label="Galería de anuncios" class="kp-track"><button type="button" class="kp-slide" aria-label="Ampliar: Control de plagas para hogares y negocios"><img src="img/promociones/banner.webp" alt="Control de plagas para hogares y negocios" loading="lazy" decoding="async"></button>
+<button type="button" class="kp-banner" aria-label="Ampliar: Control de plagas para hogares y negocios"><img src="img/promociones/banner.webp" alt="Control de plagas para hogares y negocios" loading="lazy" decoding="async"></button>
+<div id="kp-track" tabindex="0" aria-label="Galería de anuncios" class="kp-track">
 <button type="button" class="kp-slide" aria-label="Ampliar: Publicidad de fumigación"><img src="img/promociones/fumigador.webp" alt="Publicidad de fumigación" loading="lazy" decoding="async"></button>
 <button type="button" class="kp-slide" aria-label="Ampliar: Información sobre cucarachas"><img src="img/promociones/cucarachas.webp" alt="Información sobre cucarachas" loading="lazy" decoding="async"></button>
 <button type="button" class="kp-slide" aria-label="Ampliar: Emblema Kill Plag"><img src="img/promociones/emblema.webp" alt="Emblema Kill Plag" loading="lazy" decoding="async"></button>
@@ -284,17 +284,18 @@
     </footer>
 
 <script>
-(()=>{const track=document.querySelector('#kp-track'), slides=[...track.children], dots=document.querySelector('#kp-dots'), play=document.querySelector('#kp-play'), dialog=document.querySelector('#kp-dialog'), large=document.querySelector('#kp-large');
+(()=>{const track=document.querySelector('#kp-track'), slides=[...track.children], dots=document.querySelector('#kp-dots'), dialog=document.querySelector('#kp-dialog'), large=document.querySelector('#kp-large');
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, hovering=false, index=0;
 const maxIndex=()=>Math.max(0,slides.length-Math.round(track.clientWidth/(slides[0].offsetWidth+16)));
 const go=i=>{index=Math.max(0,Math.min(i,maxIndex()));track.scrollTo({left:slides[index].offsetLeft-slides[0].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});};
 const sync=()=>{index=Math.min(maxIndex(),Math.round(track.scrollLeft/(slides[0].offsetWidth+16)));[...dots.children].forEach((b,i)=>{b.hidden=i>maxIndex();b.setAttribute('aria-current',String(i===index));});};
 slides.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ir al anuncio '+(i+1));b.onclick=()=>go(i);dots.append(b);s.onclick=()=>{const im=s.querySelector('img');large.src=im.src;large.alt=im.alt;dialog.showModal();};});
-const update=()=>{play.textContent=paused?'Reproducir':'Pausar';play.setAttribute('aria-pressed',String(paused));};update();sync();
-play.onclick=()=>{paused=!paused;update();};document.querySelector('#kp-prev').onclick=()=>go(index===0?maxIndex():index-1);document.querySelector('#kp-next').onclick=()=>go(index>=maxIndex()?0:index+1);
+sync();
+document.querySelector('.kp-banner').onclick=()=>{const im=document.querySelector('.kp-banner img');large.src=im.src;large.alt=im.alt;dialog.showModal();};
 track.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync);track.addEventListener('mouseenter',()=>hovering=true);track.addEventListener('mouseleave',()=>hovering=false);
 document.querySelector('#kp-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-setInterval(()=>{if(!paused&&!hovering&&!dialog.open&&!document.hidden&&!document.querySelector('#promociones').contains(document.activeElement))go(index>=maxIndex()?0:index+1);},5500);
+const rotation=setInterval(()=>{if(!paused&&!hovering&&!dialog.open&&!document.hidden&&!document.querySelector('#promociones').contains(document.activeElement))go(index>=maxIndex()?0:index+1);},5500);
+const stop=()=>{paused=true;clearInterval(rotation);};track.addEventListener('pointerdown',stop,{passive:true});dots.addEventListener('click',stop);document.querySelector('.kp-banner').addEventListener('click',stop);
 })();</script>
 </body>
 
